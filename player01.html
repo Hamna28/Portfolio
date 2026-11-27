@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hamna Sajjad | Developer Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090714;
+      --panel: rgba(18, 14, 38, 0.78);
+      --cyan: #5ce1e6;
+      --purple: #9d4edd;
+      --magenta: #f72585;
+      --text: #f3f0ff;
+      --muted: #9c94ba;
+      --line: rgba(157, 78, 221, 0.32);
+      --display: 'Orbitron', sans-serif;
+      --sans: 'Space Grotesk', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 18%, #160f36 0%, var(--bg) 68%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    ::selection {
+      background: var(--cyan);
+      color: #090714;
+    }
+
+    /* Subtle Grid Background */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(92, 225, 230, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(157, 78, 221, 0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+
+    /* Top Scroll Progress */
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--purple), var(--cyan), var(--magenta));
+    }
+
+    /* Clean Game HUD Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 90;
+      padding: 16px 7vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s, border-color 0.3s;
+      border-bottom: 1px solid transparent;
+    }
+
+    nav.scrolled {
+      background: rgba(9, 7, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-color: var(--line);
+    }
+
+    .player-tag {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      font: 800 0.85rem var(--display);
+      background: linear-gradient(135deg, var(--magenta), var(--purple));
+      clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .player-info span {
+      font: 700 0.72rem var(--display);
+      letter-spacing: 0.08em;
+    }
+
+    .xp-bar {
+      width: 96px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .xp-bar i {
+      display: block;
+      height: 100%;
+      width: 72%;
+      background: linear-gradient(90deg, var(--cyan), var(--magenta));
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+      font: 600 0.72rem var(--display);
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* ==================== 1. LOBBY HERO ==================== */
+    #lobby {
+      min-height: 100svh;
+      padding: 120px 7vw 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    #particles {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .lobby-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+    }
+
+    .kicker {
+      font: 600 0.72rem var(--display);
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font: 800 clamp(2.4rem, 6vw, 4.6rem)/1.08 var(--display);
+      letter-spacing: 0.06em;
+      text-shadow: 0 0 28px rgba(157, 78, 221, 0.55);
+    }
+
+    .typed-line {
+      font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+      color: var(--muted);
+      margin-top: 10px;
+      min-height: 1.8em;
+    }
+
+    .typed-line b {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    /* Rotating Sci-Fi Core (Inspired by Screenshot 2) */
+    .core-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 28px auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .core-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .spin-cw {
+      transform-origin: 95px 95px;
+      animation: spin 18s linear infinite;
+    }
+
+    .spin-ccw {
+      transform-origin: 95px 95px;
+      animation: spinRev 12s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes spinRev {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    .core-start {
+      position: absolute;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, var(--magenta) 60%, var(--purple) 100%);
+      box-shadow: 0 0 24px rgba(247, 37, 133, 0.7);
+      display: grid;
+      place-items: center;
+      font: 800 0.6rem var(--display);
+      letter-spacing: 0.1em;
+      color: #090714;
+      transition: transform 0.25s;
+    }
+
+    .core-start:hover {
+      transform: scale(1.1);
+    }
+
+    /* Angled Game Menu Buttons */
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .blade-btn {
+      padding: 13px 28px;
+      font: 700 0.75rem var(--display);
+      letter-spacing: 0.14em;
+      border: 1.5px solid var(--purple);
+      background: var(--panel);
+      clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+      transition: 0.25s;
+    }
+
+    .blade-btn.primary {
+      background: linear-gradient(90deg, var(--purple), var(--magenta));
+      border-color: transparent;
+    }
+
+    .blade-btn:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 8px 24px rgba(92, 225, 230, 0.25);
+    }
+
+    /* ==================== SHARED SECTION STYLES ==================== */
+    section {
+      padding: 95px 7vw;
+    }
+
+    .sec-head {
+      margin-bottom: 42px;
+    }
+
+    .sec-head h2 {
+      font: 800 clamp(1.6rem, 3.6vw, 2.5rem) var(--display);
+      letter-spacing: 0.08em;
+    }
+
+    .sec-head h2 span {
+      color: var(--cyan);
+    }
+
+    .card-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 28px;
+      backdrop-filter: blur(10px);
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+    }
+
+    /* ==================== 2. MISSIONS CAROUSEL (Inspired by Screenshot 1) ==================== */
+    .mission-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr 0.85fr;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .m-card {
+      text-align: center;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .m-card.side {
+      opacity: 0.65;
+      transform: scale(0.92);
+      cursor: pointer;
+    }
+
+    .m-card.side:hover {
+      opacity: 0.95;
+      transform: scale(0.95);
+    }
+
+    .m-card.center {
+      opacity: 1;
+      transform: scale(1.02);
+    }
+
+    .m-name {
+      font: 700 0.95rem var(--display);
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+
+    .m-badge {
+      display: inline-block;
+      width: 68%;
+      padding: 5px 12px;
+      margin-bottom: -8px;
+      position: relative;
+      z-index: 2;
+      font: 700 0.72rem var(--display);
+      letter-spacing: 0.16em;
+      background: var(--purple);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
+    }
+
+    .m-card.center .m-badge {
+      background: linear-gradient(90deg, var(--purple), var(--magenta));
+    }
+
+    .m-frame {
+      aspect-ratio: 16 / 10;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--cyan), var(--magenta));
+      clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+    }
+
+    .m-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px), 0 15px);
+    }
+
+    .m-meta {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(14, 10, 32, 0.88);
+      border: 1px solid var(--line);
+    }
+
+    .m-levels {
+      font: 600 0.72rem var(--display);
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .m-levels b {
+      color: var(--cyan);
+    }
+
+    .m-tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .m-tags span {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border: 1px solid rgba(92, 225, 230, 0.35);
+      color: var(--cyan);
+    }
+
+    .m-link {
+      display: inline-block;
+      margin-top: 10px;
+      font: 700 0.68rem var(--display);
+      letter-spacing: 0.12em;
+      color: var(--magenta);
+    }
+
+    .m-link:hover {
+      color: var(--cyan);
+    }
+
+    /* Carousel Controls & Bottom Discoveries Bar */
+    .mission-controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .ctrl-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font: 700 1rem var(--display);
+      transition: 0.2s;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--cyan);
+      color: #090714;
+    }
+
+    .mission-footer {
+      margin-top: 32px;
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .mission-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .disc-top {
+      display: flex;
+      justify-content: space-between;
+      font: 700 0.78rem var(--display);
+      margin-bottom: 8px;
+    }
+
+    .disc-top b {
+      color: var(--cyan);
+    }
+
+    .disc-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .disc-fill {
+      height: 100%;
+      width: 72%;
+      background: linear-gradient(90deg, var(--purple), var(--magenta), var(--cyan));
+      transition: width 0.45s ease;
+    }
+
+    /* ==================== 3. PROFILE & SKILLS ==================== */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 22px;
+      text-align: center;
+    }
+
+    .about-stats div {
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: rgba(9, 7, 20, 0.5);
+    }
+
+    .about-stats b {
+      display: block;
+      font: 800 1.4rem var(--display);
+      color: var(--cyan);
+    }
+
+    .about-stats span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .skill-group {
+      margin-bottom: 18px;
+    }
+
+    .skill-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .skill-group h3 {
+      font: 700 0.74rem var(--display);
+      letter-spacing: 0.14em;
+      color: var(--magenta);
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips span {
+      font-size: 0.86rem;
+      padding: 6px 12px;
+      border: 1px solid var(--line);
+      background: rgba(157, 78, 221, 0.1);
+      transition: 0.2s;
+    }
+
+    .chips span:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    /* ==================== 4. CONTACT & FOOTER ==================== */
+    .contact-box {
+      max-width: 720px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 46px 28px;
+    }
+
+    .contact-box p {
+      color: var(--muted);
+      max-width: 480px;
+      margin: 14px auto 26px;
+    }
+
+    footer {
+      padding: 22px 7vw;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font: 500 0.68rem var(--display);
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Smooth Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media (max-width: 900px) {
+
+      .mission-grid,
+      .two-col,
+      .mission-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .m-card.side {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+
+      section {
+        padding: 75px 6vw;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="progress"></div>
+
+  <!-- Top HUD Nav -->
+  <nav id="nav">
+    <a href="#lobby" class="player-tag">
+      <div class="avatar">H.S</div>
+      <div class="player-info">
+        <span>HAMNA SAJJAD</span>
+        <div class="xp-bar"><i></i></div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#lobby">LOBBY</a></li>
+      <li><a href="#missions">QUESTS</a></li>
+      <li><a href="#profile">PROFILE</a></li>
+      <li><a href="#contact">CONNECT</a></li>
+    </ul>
+  </nav>
+
+  <!-- ==================== 1. LOBBY HERO ==================== -->
+  <section id="lobby">
+    <canvas id="particles"></canvas>
+    <div class="lobby-inner reveal">
+      <div class="kicker">PLAYER 01 // FRONT-END WEB DEVELOPER</div>
+      <h1>HAMNA SAJJAD</h1>
+      <div class="typed-line">Class: <b id="typed"></b><span>▍</span></div>
+
+      <!-- Rotating Sci-Fi Reactor Core -->
+      <div class="core-wrap">
+        <svg class="core-svg" viewBox="0 0 190 190">
+          <circle cx="95" cy="95" r="84" fill="none" stroke="rgba(157,78,221,0.25)" stroke-width="1.5" />
+          <g class="spin-cw">
+            <circle cx="95" cy="95" r="76" fill="none" stroke="#5ce1e6" stroke-width="8" stroke-dasharray="115 360" />
+            <circle cx="95" cy="95" r="76" fill="none" stroke="#f72585" stroke-width="8" stroke-dasharray="95 380"
+              stroke-dashoffset="-170" />
+            <circle cx="95" cy="95" r="76" fill="none" stroke="#9d4edd" stroke-width="8" stroke-dasharray="75 400"
+              stroke-dashoffset="-315" />
+          </g>
+          <g class="spin-ccw">
+            <circle cx="95" cy="95" r="56" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="65 290"
+              opacity="0.8" />
+            <circle cx="95" cy="95" r="56" fill="none" stroke="#5ce1e6" stroke-width="4" stroke-dasharray="85 270"
+              stroke-dashoffset="-140" />
+          </g>
+        </svg>
+        <a href="#missions" class="core-start">START</a>
+      </div>
+
+      <div class="hero-actions">
+        <a href="#missions" class="blade-btn primary">EXPLORE QUESTS</a>
+        <a href="#profile" class="blade-btn">PLAYER PROFILE</a>
+        <a href="#contact" class="blade-btn">CONNECT ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. MISSIONS SELECT ==================== -->
+  <section id="missions">
+    <div class="sec-head reveal">
+      <div class="kicker">MISSION LOG // SELECTED BUILDS</div>
+      <h2>MY <span>QUESTS</span></h2>
+    </div>
+
+    <div class="mission-wrap reveal">
+      <div class="mission-grid" id="missionGrid"></div>
+
+      <div class="mission-controls">
+        <button class="ctrl-btn" id="prevBtn" aria-label="Previous Quest">‹</button>
+        <button class="ctrl-btn" id="nextBtn" aria-label="Next Quest">›</button>
+      </div>
+
+      <div class="mission-footer">
+        <p class="mission-desc" id="missionDesc"></p>
+        <div>
+          <div class="disc-top"><span>DISCOVERIES</span><b id="discPct">72%</b></div>
+          <div class="disc-track">
+            <div class="disc-fill" id="discFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. PROFILE & SKILL LOADOUT ==================== -->
+  <section id="profile">
+    <div class="sec-head reveal">
+      <div class="kicker">CHARACTER STATS &amp; INVENTORY</div>
+      <h2>PROFILE &amp; <span>LOADOUT</span></h2>
+    </div>
+
+    <div class="two-col">
+      <div class="card-panel reveal">
+        <h3 style="font:700 1.15rem var(--display);color:var(--cyan);margin-bottom:12px;">ABOUT PLAYER 01</h3>
+        <p style="color:var(--muted);margin-bottom:14px;">I'm a software engineering student focused on frontend
+          web development, UI/UX, and problem solving. I enjoy turning ideas into clean, responsive, and
+          engaging web experiences.</p>
+        <p style="color:var(--muted);">Currently leveling up through real-world projects, coursework, and internship
+          work—always eager to learn and collaborate.</p>
+        <div class="about-stats">
+          <div><b>10+</b><span>Quests Built</span></div>
+          <div><b>4+</b><span>Core Stacks</span></div>
+          <div><b>100%</b><span>Curiosity</span></div>
+        </div>
+      </div>
+
+      <div class="card-panel reveal">
+        <div class="skill-group">
+          <h3>▸ FRONTEND &amp; UI</h3>
+          <div class="chips"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Bootstrap
+              5</span><span>Responsive Design</span><span>UI/UX</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>▸ PROGRAMMING</h3>
+          <div class="chips">
+            <span>Java</span><span>C#</span><span>Python</span><span>OOP</span></div>
+        </div>
+        <div class="skill-group">
+          <h3>▸ TOOLS &amp; EXPLORING</h3>
+          <div class="chips"><span>Git</span><span>GitHub</span><span>VS Code</span><span>Visual Studio</span><span>Figma</span><span>AI
+              Automation</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. CONTACT ==================== -->
+  <section id="contact">
+    <div class="card-panel contact-box reveal">
+      <div class="kicker">NEXT QUEST // COLLABORATION</div>
+      <h2 style="font:800 clamp(1.6rem,4vw,2.6rem) var(--display);">LET'S BUILD <span style="color:var(--cyan)">COOL
+          THINGS.</span></h2>
+      <p>Open to internships, collaborative projects, and developer communities. Send a message and let's connect!</p>
+      <div class="hero-actions">
+        <a href="mailto:hamnasajjad.pk@gmail.com" class="blade-btn primary">✉ SEND EMAIL</a>
+        <a href="https://github.com/Hamna28" target="_blank" rel="noopener" class="blade-btn">⌘ GITHUB</a>
+        <a href="https://linkedin.com/in/hamna-sajjad-21054741b" target="_blank" rel="noopener" class="blade-btn">↗ LINKEDIN</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>HAMNA SAJJAD // PLAYER 01</span>
+    <span>© <span id="year"></span> // THANKS FOR VISITING</span>
+  </footer>
+
+  <script>
+    /* ===== 1. PROJECT DATA ===== */
+    const QUESTS = [
+      {
+        code: "01",
+        title: "GADGETRONIX",
+        levels: "TECH STOREFRONT",
+        progress: "72%",
+        img: "1785344687738.jfif",
+        tags: ["HTML", "CSS", "JavaScript", "Bootstrap 5"],
+        desc: "Modern tech e-commerce front end created for the Tech Whiz Competition and refined further—featuring a cyan-to-violet theme and a cart with badge positioning.",
+        link: "https://gadgetronix.netlify.app/"
+      },
+      {
+        code: "02",
+        title: "BELLEZA",
+        levels: "LUXURY MAKEUP",
+        progress: "75%",
+        img: "1785344989053.jfif",
+        tags: ["HTML", "CSS", "JavaScript", "Bootstrap 5"],
+        desc: "Luxury makeup storefront built with a persistent shopping cart, smart product search, and brand-based filtering for a refined shopping experience.",
+        link: "https://bellezaluxurymakeup.netlify.app/"
+      },
+      {
+        code: "03",
+        title: "BOOKWORM HAVEN",
+        levels: "BOOKSTORE UI",
+        progress: "78%",
+        img: "1785758912892.jfif",
+        tags: ["HTML", "CSS", "JavaScript", "Bootstrap 5"],
+        desc: "Whimsical book e-commerce experience crafted to feel like browsing a cozy bookstore—complete with book search, list/grid browsing, and an inviting cart flow.",
+        link: "https://bookwormhaven.netlify.app/"
+      },
+      {
+        code: "04",
+        title: "FLORA CANDLES",
+        levels: "BOTANICAL SPA",
+        progress: "85%",
+        img: "1787761883151.jfif",
+        tags: ["HTML5", "CSS3", "Vanilla JS (ES6+)", "ARIA"],
+        desc: "Responsive single-page app for a luxury eco-friendly candle brand featuring scent filtering (Floral, Woody, Fresh), a slide-out shopping bag drawer with live totals and checkout, a persistent dark/light mode toggle, form validation, and an expandable transparency accordion.",
+        link: "https://floracandles.netlify.app/"
+      }
+    ];
+
+    /* ===== 2. MISSION SELECT CAROUSEL ===== */
+    let current = 0;
+    const grid = document.getElementById("missionGrid");
+
+    function cardHTML(q, role, idx) {
+      const isCenter = role === "center";
+      return `
+    <article class="m-card ${role}" data-idx="${idx}">
+      <div class="m-name">${q.title}</div>
+      <div class="m-badge">${isCenter ? "START" : q.code}</div>
+      <div class="m-frame"><img src="${q.img}" alt="${q.title}"></div>
+      <div class="m-meta">
+        <div class="m-levels">TYPE : <b>${q.levels}</b></div>
+        <div class="m-tags">${q.tags.map(t => `<span>${t}</span>`).join("")}</div>
+        ${isCenter ? `<a href="${q.link}" class="m-link">VIEW QUEST ↗</a>` : ""}
+      </div>
+    </article>`;
+    }
+
+    function renderQuests() {
+      const n = QUESTS.length;
+      const prev = (current - 1 + n) % n;
+      const next = (current + 1) % n;
+
+      grid.innerHTML =
+        cardHTML(QUESTS[prev], "side", prev) +
+        cardHTML(QUESTS[current], "center", current) +
+        cardHTML(QUESTS[next], "side", next);
+
+      document.getElementById("missionDesc").textContent = QUESTS[current].desc;
+      document.getElementById("discPct").textContent = QUESTS[current].progress;
+      document.getElementById("discFill").style.width = QUESTS[current].progress;
+
+      grid.querySelectorAll(".m-card.side").forEach(el => {
+        el.onclick = () => { current = Number(el.dataset.idx); renderQuests(); };
+      });
+    }
+
+    document.getElementById("prevBtn").onclick = () => { current = (current - 1 + QUESTS.length) % QUESTS.length; renderQuests(); };
+    document.getElementById("nextBtn").onclick = () => { current = (current + 1) % QUESTS.length; renderQuests(); };
+    renderQuests();
+
+    /* ===== 3. TYPED ROLES ===== */
+    const roles = ["Front-End <b>Developer</b>", "UI/UX <b>Enthusiast</b>", "<b>Problem Solver</b>", "Creative <b>Builder</b>"];
+    let rIdx = 0, cIdx = 0, del = false;
+    function typeLoop() {
+      const full = roles[rIdx], plain = full.replace(/<[^>]+>/g, "");
+      cIdx += del ? -1 : 1;
+      let out = "", vis = 0, i = 0;
+      while (i < full.length && vis < cIdx) {
+        if (full[i] === "<") { const end = full.indexOf(">", i); out += full.slice(i, end + 1); i = end + 1; }
+        else { out += full[i++]; vis++; }
+      }
+      if (out.includes("<b>") && !out.includes("</b>")) out += "</b>";
+      document.getElementById("typed").innerHTML = out;
+
+      let wait = del ? 40 : 80;
+      if (!del && cIdx === plain.length) { del = true; wait = 1400; }
+      else if (del && cIdx === 0) { del = false; rIdx = (rIdx + 1) % roles.length; wait = 350; }
+      setTimeout(typeLoop, wait);
+    }
+    typeLoop();
+
+    /* ===== 4. SCROLL PROGRESS & REVEAL ===== */
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const nav = document.getElementById("nav"), progress = document.getElementById("progress");
+
+    window.addEventListener("scroll", () => {
+      const y = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+      nav.classList.toggle("scrolled", y > 40);
+      progress.style.width = (max ? (y / max) * 100 : 0) + "%";
+    }, { passive: true });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("in"); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    /* ===== 5. SUBTLE PARTICLE FIELD ===== */
+    const cv = document.getElementById("particles"), ctx = cv.getContext("2d");
+    let W, H, pts = [];
+    function resize() {
+      W = cv.width = cv.offsetWidth;
+      H = cv.height = cv.offsetHeight;
+      pts = Array.from({ length: Math.min(45, Math.floor(W / 24)) }, () => ({
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35
+      }));
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    (function draw() {
+      ctx.clearRect(0, 0, W, H);
+      pts.forEach((p, i) => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.6, 0, 7);
+        ctx.fillStyle = "rgba(92, 225, 230, 0.55)"; ctx.fill();
+        for (let j = i + 1; j < pts.length; j++) {
+          const d = Math.hypot(p.x - pts[j].x, p.y - pts[j].y);
+          if (d < 120) {
+            ctx.strokeStyle = `rgba(157, 78, 221, ${0.2 * (1 - d / 120)})`;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(pts[j].x, pts[j].y); ctx.stroke();
+          }
+        }
+      });
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+
+</html>
